@@ -4,7 +4,7 @@ using EL.Entidades;
 using Microsoft.EntityFrameworkCore;
 
 namespace EL;
-
+//ORM_EntityFramwork
 public partial class ModuloERPContext : DbContext
 {
     public ModuloERPContext()

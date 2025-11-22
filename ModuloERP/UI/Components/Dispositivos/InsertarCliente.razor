@@ -3,6 +3,8 @@
 @inject IClienteController clienteController
 @using EL.Entidades;
 @inject NavigationManager Nav
+@using Radzen
+@using Radzen.Blazor
 
 <h3>InsertarCliente</h3>
 
@@ -29,6 +31,11 @@
     <button class="btn btn-secondary mt-3" @onclick="() => Nav.NavigateTo(URL)">Volver</button>
 </div>
 
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem" Wrap="FlexWrap.Wrap">
+            <RadzenButton Shade="Shade.Lighter" Click="IrInsertarCliente" Text="InsertarCliente" ButtonStyle="ButtonStyle.Primary"></RadzenButton>
+            <RadzenButton Click=@(args => OnClick("Primary button")) Text="Primary" ButtonStyle="ButtonStyle.Primary" />
+    </RadzenStack>
+
 
 @code {
     string URL = "/Clientes";
@@ -38,5 +45,13 @@
     {
         await clienteController.InsertarAsync(clientes);
         Nav.NavigateTo(URL);
+    }
+
+    public void IrInsertarCliente()
+    {
+        Nav.NavigateTo("/InsertarCliente");
+    }
+    private void OnClick(string text)
+    {
     }
 }

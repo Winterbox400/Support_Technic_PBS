@@ -1,3 +1,6 @@
+using DAL;
+using DAL.Controllers;
+using Microsoft.EntityFrameworkCore;
 using UI.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,6 +8,24 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+//CONEXIONES A BASE DE DATOS DEL PROYECTO
+//Conexión con SQL Server
+builder.Services.AddDbContextFactory<ModuloERPContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+//INTERFACES DE CONTROLADORES DEL PROYECTO
+builder.Services.AddScoped<IClienteController, ClienteController>();//Interfaz de ClienteController
+builder.Services.AddScoped<IDetallePresupuestoController, DetallePresupustoController>();//Interfaz DetallePresupuestoController
+builder.Services.AddScoped<IDispositivoController, DispositivoController>();//Interfaz DispositivoController
+builder.Services.AddScoped<IFallaController, FallaController>();//Interfaz FallaController
+builder.Services.AddScoped<IMarcaDispositivoController, MarcaDispositivoController>();//Interfaz MarcaDispositivoController
+builder.Services.AddScoped<IOrdenTrabajoController, OrdenTrabajoController>();//Interfaz OrdenTrabajoController
+builder.Services.AddScoped<IOrdenTrabajoFallaController, OrdenTrabajoFallaController>();//Interfaz OrdenTrabajoFallaController
+builder.Services.AddScoped<IOrdenTrabajoSolucionController, OrdenTrabajoSolucionController>();//Interfaz OrdenTrabajoSolucionController
+builder.Services.AddScoped<IPresupuestoController, PresupustoController>();//Interfaz PresupustoController
+builder.Services.AddScoped<IProductoController, ProductoController>();//Interfaz ProductoController
+builder.Services.AddScoped<IRolesController, RolesController>();//Interfaz RolesController
+builder.Services.AddScoped<IServicioController, ServicioController>();//Interfaz ServicioController
+builder.Services.AddScoped<ISolucionController, SolucionController>();//Interfaz SolucionController
+builder.Services.AddScoped<IUsuarioController, UsuarioController>();//Interfaz UsuarioController
 
 var app = builder.Build();
 

@@ -1,0 +1,56 @@
+﻿
+@page "/Clientes"
+<!--Para tener acceso a las clases dentro de Controller -->
+@using DAL.Controllers
+<!--Para poder llamar a la interfaz-->
+@inject IClienteController clienteController
+@using EL.Entidades
+@inject NavigationManager Nav
+
+<h3>PruebaCliente</h3>
+
+<button class="btn btn-primary" @onclick="() => Nav.NavigateTo(URL)">Nuevo</button>
+
+<table class="table table-bordered mt-3">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Telefono</th>
+            <th>Correo</th>
+            <th>Dirección</th>
+            <th>Activo</th>
+            <th>IdUsuarioRegistra</th>
+            <th>FechaRegistro</th>
+            <th>IdUsuarioActualiza</th>
+            <th>FechaActualización</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach(var emp in clientes)
+        {
+            <tr>
+                <td>@emp.IdCliente</td>
+                <td>@emp.Nombre</td>
+                <td>@emp.Telefono</td>
+                <td>@emp.Correo</td>
+                <td>@emp.Direccion</td>
+                <td>@emp.Activo</td>
+                <td>@emp.IdUsuarioRegistra</td>
+                <td>@emp.FechaRegistro</td>
+                <td>@emp.IdUsuarioActualiza</td>
+                <td>@emp.FechaActualizacion</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    string URL = "/InsertarCliente";
+    List<Clientes> clientes = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        clientes = await clienteController.ListaAsync();
+    }
+}

@@ -3,6 +3,7 @@ using DAL.Controllers;
 using Microsoft.EntityFrameworkCore;
 using UI.Components;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

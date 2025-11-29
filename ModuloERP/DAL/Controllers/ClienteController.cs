@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DAL.Controllers
 {
@@ -13,7 +14,11 @@ namespace DAL.Controllers
     public interface IClienteController
     {
         Task<List<Clientes>> ListaAsync();
-        Task InsertarAsync(Clientes clientes);
+        Task<int> InsertarAsync(Clientes clientes);
+        Task<int> EditarCliente(Clientes clientes);
+        Task<int> EliminarCliente(Clientes clientes);
+        Task<Clientes?> ObtenerPorIdAsync(int id);
+        Task<(List<Clientes> items, int totalCount)> ListarPaginadoAsync(int skip, int take, string? sortProperty, string? sortOrder);
     }
 
     //Clase para control de datos de la tabla Clientes
@@ -34,12 +39,83 @@ namespace DAL.Controllers
             using var context = await _contextFactory.CreateDbContextAsync();
             return await context.Clientes.ToListAsync();
         }
-        //Metodo para Insertar un cliente
-        public async Task InsertarAsync(Clientes clientes)
+        public async Task<int> InsertarAsync(Clientes clientes)
         {
+            clientes.FechaRegistro = DateTime.Now;
+            clientes.Activo = true;
+
             using var context = await _contextFactory.CreateDbContextAsync();
             context.Clientes.Add(clientes);
             await context.SaveChangesAsync();
+            return clientes.IdCliente;
+        }
+        public async Task<int> EditarCliente(Clientes clientes)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            var existente = await context.Clientes.FirstOrDefaultAsync(c => c.IdCliente == clientes.IdCliente);
+
+            if (existente == null)//Validar Si existe el cliente
+                return 0;
+
+            clientes.FechaActualizacion = DateTime.Now;
+
+            //Actualizar los campos
+            existente.Nombre = clientes.Nombre;
+            existente.Telefono = clientes.Telefono;
+            existente.Correo = clientes.Correo;
+            existente.Direccion = clientes.Direccion;
+            existente.IdUsuarioActualiza = clientes.IdUsuarioActualiza;
+            existente.FechaActualizacion = clientes.FechaActualizacion;
+
+            return await context.SaveChangesAsync();
+        }
+        public async Task<int> EliminarCliente(Clientes clientes)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            var existente = await context.Clientes.FirstOrDefaultAsync(c => c.IdCliente == clientes.IdCliente);
+
+            if (existente == null)//Validar Si existe el cliente
+                return 0;
+
+            clientes.FechaActualizacion = DateTime.Now;
+            clientes.Activo = false;
+
+            //Actualizar los campos
+            existente.IdUsuarioActualiza = clientes.IdUsuarioActualiza;
+            existente.FechaActualizacion = clientes.FechaActualizacion;
+            existente.Activo = clientes.Activo;
+
+            return await context.SaveChangesAsync();
+        }
+        public async Task<Clientes?> ObtenerPorIdAsync(int id)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+            return await context.Clientes.FirstOrDefaultAsync(c => c.IdCliente == id);
+        }
+        public async Task<(List<Clientes> items, int totalCount)> ListarPaginadoAsync(int skip, int take, string? sortProperty, string? sortOrder)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            var query = context.Clientes.AsNoTracking().Where(c => c.Activo);
+
+            if (!string.IsNullOrEmpty(sortProperty) && !string.IsNullOrEmpty(sortOrder))
+            {
+                if (sortOrder == "asc")
+                    query = query.OrderBy(e => EF.Property<object>(e, sortProperty));
+                else
+                    query = query.OrderByDescending(e => EF.Property<object>(e, sortProperty));
+            }
+
+            int total = await query.CountAsync();
+
+            var items = await query
+                .Skip(skip)
+                .Take(take)
+                .ToListAsync();
+
+            return (items, total);
         }
     }
 }

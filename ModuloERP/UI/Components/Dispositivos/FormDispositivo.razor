@@ -1,0 +1,94 @@
+﻿@page "/Dispositivos"
+@using DAL.Controllers
+@using EL.Entidades
+@inject IDispositivoController dispositivoController
+@inject NavigationManager Nav
+@inject DialogService DialogService
+@using Radzen
+@using Radzen.Blazor
+
+
+
+@* <div class="button_panel">
+
+</div> *@
+@* <RadzenCard>
+    <p>Hey como estan a todos y a todas el dia de hoy, soy un card.</p>
+</RadzenCard> *@
+
+<div>
+    <RadzenTabs RenderMode="TabRenderMode.Client" @bind-SelectedIndex=@selectedIndex TabPosition="TabPosition.TopRight">
+        <Tabs>
+            <RadzenTabsItem Text="Dispositivos">
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Normal" JustifyContent="JustifyContent.End" Gap="2rem" Wrap="FlexWrap.Wrap">
+                    <RadzenButton Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Success"></RadzenButton>
+                    @*<RadzenButton Text="Editar" ButtonStyle="ButtonStyle.Success"></RadzenButton>
+                    <RadzenButton Text="Eliminar" ButtonStyle="ButtonStyle.Success"></RadzenButton> *@
+                </RadzenStack>
+            </RadzenTabsItem>
+            <RadzenTabsItem Text="Clientes">
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Normal" JustifyContent="JustifyContent.End" Gap="2rem" Wrap="FlexWrap.Wrap">
+
+                    <RadzenButton Click=@OpenVistaClientes Icon="Eye_Tracking" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>@*FaltaAgregarLaFunciónVisualizarTodosLosClientes*@
+
+                    <RadzenTemplateForm TItem="Clientes" Data="clientes" Submit="@Buscar" Style="width: 75%">
+                        <RadzenFormField Text="Buscar por nombre" Style="width: 85%">
+                            <ChildContent>
+                                <RadzenTextBox Name="BuscarNombre" @bind-Value=clientes.Nombre></RadzenTextBox>
+                            </ChildContent>
+                            <Helper>
+                                <RadzenRequiredValidator Component="BuscarNombre" Text="* Ingrese un nombre para buscar *"></RadzenRequiredValidator>
+                            </Helper>
+                        </RadzenFormField>
+
+                        <RadzenButton Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Success" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>@*FaltaAgregarElClickBuscarCliente*@
+                    </RadzenTemplateForm>
+
+                    <RadzenButton Click=@OpenAgregarCliente Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>
+
+                </RadzenStack>
+            </RadzenTabsItem>
+            <RadzenTabsItem Text="Marcas">
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Normal" JustifyContent="JustifyContent.End" Gap="2rem" Wrap="FlexWrap.Wrap">
+                    <RadzenButton Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Base"></RadzenButton>
+                    <RadzenButton Text="Editar" ButtonStyle="ButtonStyle.Base"></RadzenButton>
+                    <RadzenButton Text="Eliminar" ButtonStyle="ButtonStyle.Base"></RadzenButton>
+                </RadzenStack>
+            </RadzenTabsItem>
+        </Tabs>
+    </RadzenTabs>
+</div>
+
+@code {
+    int selectedIndex = 0;
+    int usuarioId = 1;//Prueba de Dialog (Como si tuviesemos el Id de un usuario)
+    Clientes clientes = new Clientes();
+
+    public async Task OpenAgregarCliente()
+    {
+        await DialogService.OpenAsync<FormAgregarCliente>("Agregar un Cliente",
+        new Dictionary<string, object>()
+        {
+            {"usuarioId", usuarioId}//Prueba para pasar el Id de un usuario para registrar a un cliente
+        }
+        );
+    }
+
+    public async Task OpenVistaClientes()
+    {
+        await DialogService.OpenAsync<FormListCliente>("Lista de clientes de la empresa", null,
+        new DialogOptions(){
+            Width = "900px",
+            Height = "550px",
+            Resizable = true,
+            Draggable = true
+        }
+
+        );
+    }
+
+    public async Task Buscar()
+    {
+        
+    }
+}

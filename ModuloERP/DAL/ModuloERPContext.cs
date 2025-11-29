@@ -32,10 +32,10 @@ public partial class ModuloERPContext : DbContext
     #region StoreProcedure
     #endregion
 
-    //protected override void OnModelCreating(ModelBuilder modelBuilder)
-    //{
-    //    base.OnModelCreating(modelBuilder);
-    //}
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+    }
 
 }
 

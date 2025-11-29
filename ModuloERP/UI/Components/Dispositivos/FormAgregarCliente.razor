@@ -1,0 +1,87 @@
+﻿@page "/AgregarCliente"
+@using EL.Entidades
+@using DAL.Controllers
+@inject IClienteController clienteController
+@inject NavigationManager Nav
+@inject DialogService DialogService
+@using Radzen
+@using Radzen.Blazor
+
+
+<RadzenTemplateForm TItem="Clientes" Data="cliente" Submit="@Guardar">
+
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="2rem" Wrap="FlexWrap.Wrap">
+        <RadzenFormField Text="Nombre Completo" Style="padding: 0.4rem 0; width: 90%">
+            <ChildContent>
+                <RadzenTextBox Name="Nombre" @bind-Value=@cliente.Nombre></RadzenTextBox>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="Nombre" Text="* Es requerido el nombre *"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+
+    </RadzenStack>
+
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="2rem" Wrap="FlexWrap.Wrap">
+        <RadzenFormField Text="Correo Electronico" Style="width: 55%">
+            <ChildContent>
+                <RadzenTextBox Name="Correo" @bind-Value=@cliente.Correo></RadzenTextBox>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="Correo" Text="* El correo es requerido *"></RadzenRequiredValidator>
+                <RadzenEmailValidator Component="Correo" Text="* Ingrese un correo valido *"></RadzenEmailValidator>
+            </Helper>
+        </RadzenFormField>
+
+        <RadzenFormField Text="Telefono" Style="padding: 0.4rem 0; width: 30%">
+            <ChildContent>
+                <RadzenMask Name="Telefono" Mask="(***) ****-****" CharacterPattern="[0-9]" Placeholder="(000) 000-0000" @bind-Value=@cliente.Telefono arial-label="Phone"></RadzenMask>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="Telefono" Text="* Es requerido un numero de teléfono *"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+    </RadzenStack>
+
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="2rem" Wrap="FlexWrap.Wrap">
+        <RadzenFormField Text="Dirección" Style="padding: 0.4rem 0; Width: 90%">
+            <ChildContent>
+                <RadzenTextBox Name="Direccion" @bind-Value=@cliente.Direccion></RadzenTextBox>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="Direccion" Text="* La dirección es requerida *"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+    </RadzenStack>
+
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="5rem" Wrap="FlexWrap.Wrap" Style="padding: 0.4rem 0">
+        <RadzenButton Icon="Close" Text="Cancelar" Click="() => DialogService.Close(true)" ButtonStyle="ButtonStyle.Primary"></RadzenButton>
+        <RadzenButton Icon="save" Text="Guardar" ButtonType="ButtonType.Submit" ButtonStyle="ButtonStyle.Primary"></RadzenButton>
+    </RadzenStack>
+
+</RadzenTemplateForm>
+
+
+@code {
+    [Parameter] public int usuarioId { get; set; }
+    Clientes cliente = new Clientes();
+
+    private async Task Guardar(Clientes datos)
+    {
+        datos.IdUsuarioRegistra = usuarioId;
+
+        int idGenerado = await clienteController.InsertarAsync(datos);
+
+        if(idGenerado > 0)
+        {
+            await DialogService.Alert("Cliente guardado con exitosamente", "Éxito");
+            DialogService.Close(true);
+        }
+        else
+        {
+            await DialogService.Alert("Error al guardar los datos", "Error");
+        }        
+    }
+
+
+}

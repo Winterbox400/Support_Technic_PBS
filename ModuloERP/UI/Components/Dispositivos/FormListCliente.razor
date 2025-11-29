@@ -1,0 +1,99 @@
+﻿@page "/ListClientes"
+@using EL.Entidades
+@using DAL.Controllers
+@inject IClienteController clienteController
+@inject NavigationManager Nav
+@inject DialogService DialogService
+@using Radzen
+@using Radzen.Blazor
+
+<RadzenStack Orientation="Orientation.Vertical" AlignItems="AlignItems.Normal" JustifyContent="JustifyContent.Center" Wrap="FlexWrap.Wrap">
+    <RadzenDataGrid
+    TItem="Clientes"
+    Data="@clientes"
+    Count="@totalClientes"
+    LoadData="@LoadData"
+    AllowPaging="true"
+    PageSize="8"
+    AllowSorting="true"
+    AllowFiltering="false"
+    FilterPopupRenderMode="PopupRenderMode.OnDemand"
+    FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+    SelectionMode="DataGridSelectionMode.Single"
+    @bind-Value=@ItemSelected
+    ColumnWidth="200px"
+    >
+
+        <Columns>
+            <RadzenDataGridColumn TItem="Clientes" Property="Nombre" Title="Clientes"/>
+            <RadzenDataGridColumn TItem="Clientes" Property="Telefono" Title="Teléfono"/>
+            <RadzenDataGridColumn TItem="Clientes" Property="Correo" Title="Correo"/>
+            <RadzenDataGridColumn TItem="Clientes" Property="Direccion" Title="Dirección"/>
+        </Columns>
+    </RadzenDataGrid>
+
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End" JustifyContent="JustifyContent.Center" Gap="10rem" Wrap="FlexWrap.Wrap">
+        <RadzenButton Click=@OpenEditarCliente Text="Editar" ButtonStyle="ButtonStyle.Primary" Style="width: 15%"></RadzenButton>
+        <RadzenButton Click=@EliminarCliente Text="Eliminar" ButtonStyle="ButtonStyle.Primary" Style="width: 15%"></RadzenButton>
+    </RadzenStack>
+</RadzenStack>
+@code {
+    List<Clientes> clientes = new();
+    int usuarioId = 1; //Le coloque un 1 porque estoy haciendo pruebas como si tuviesemos el Login
+    int clienteId = 1;
+    int totalClientes = 0;
+    IList<Clientes> ItemSelected;
+
+
+    public async Task OpenEditarCliente()
+    {
+        clienteId = ItemSelected[0].IdCliente;
+        await DialogService.OpenAsync<FormEditarCliente>("Editar un cliente",
+        new Dictionary<string, object>()
+        {
+            {"usuarioId", usuarioId},//Prueba para pasar el Id de un usuario para Editar a un cliente
+            {"clienteId", clienteId}
+        });
+    }
+
+    private async Task LoadData(LoadDataArgs args)
+    {
+        string? sortProperty = null;
+        string? sortOrder = null;
+
+        //Procesa el OrderBy para dar instrucciones a EF
+        if (!string.IsNullOrEmpty(args.OrderBy))
+        {
+            sortProperty = args.OrderBy.Replace(" desc", "").Replace(" asc", "").Trim();
+            sortOrder = args.OrderBy.EndsWith("desc") ? "desc" : "asc";
+        }
+
+        var resultado = await clienteController.ListarPaginadoAsync(
+            skip: args.Skip.GetValueOrDefault(0),
+            take: args.Top.GetValueOrDefault(8),
+            sortProperty,
+            sortOrder
+        );
+
+        clientes = resultado.items;
+        totalClientes = resultado.totalCount;
+    }
+
+    public async Task EliminarCliente()
+    {
+        Clientes datos = new Clientes();
+        datos.IdCliente = ItemSelected[0].IdCliente;
+        int idGenerado = await clienteController.EliminarCliente(datos);
+
+        if (idGenerado > 0)
+        {
+            await DialogService.Alert("Cliente Eliminado con exitosamente", "Éxito");
+            DialogService.Close(true);
+        }
+        else
+        {
+            await DialogService.Alert("Error al Eliminado los datos", "Error");
+        }
+
+    }
+}

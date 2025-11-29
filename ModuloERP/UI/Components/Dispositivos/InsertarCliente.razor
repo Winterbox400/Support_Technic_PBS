@@ -3,6 +3,7 @@
 @inject IClienteController clienteController
 @using EL.Entidades;
 @inject NavigationManager Nav
+@inject DialogService DialogService
 @using Radzen
 @using Radzen.Blazor
 
@@ -38,6 +39,9 @@
 
 
 @code {
+    [Parameter] public int OrderID { get; set; }
+
+
     string URL = "/Clientes";
     Clientes clientes = new Clientes();
 

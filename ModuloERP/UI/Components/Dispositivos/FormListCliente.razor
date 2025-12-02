@@ -13,9 +13,9 @@
     Data="@clientes"
     Count="@totalClientes"
     LoadData="@LoadData"
-    AllowPaging="true"
+    AllowPaging="@(!ModoBusqueda)"
     PageSize="8"
-    AllowSorting="true"
+    AllowSorting="@(!ModoBusqueda)"
     AllowFiltering="false"
     FilterPopupRenderMode="PopupRenderMode.OnDemand"
     FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
@@ -43,6 +43,8 @@
     int clienteId = 1;
     int totalClientes = 0;
     IList<Clientes> ItemSelected;
+    [Parameter] public bool ModoBusqueda { get; set; }
+    [Parameter] public List<Clientes>? ClientesBuscados { get; set; }
 
 
     public async Task OpenEditarCliente()
@@ -58,6 +60,9 @@
 
     private async Task LoadData(LoadDataArgs args)
     {
+        if (ModoBusqueda)
+            return;//Evita usar paginación cuando se realiza una busqueda
+
         string? sortProperty = null;
         string? sortOrder = null;
 
@@ -94,6 +99,13 @@
         {
             await DialogService.Alert("Error al Eliminado los datos", "Error");
         }
-
+    }
+    protected override void OnParametersSet()
+    {
+        if(ModoBusqueda && ClientesBuscados != null)
+        {
+            clientes = ClientesBuscados;
+            totalClientes = ClientesBuscados.Count;
+        }
     }
 }

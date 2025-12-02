@@ -2,6 +2,7 @@
 @using DAL.Controllers
 @using EL.Entidades
 @inject IDispositivoController dispositivoController
+@inject IClienteController clienteController
 @inject IMarcaDispositivoController marcaDispositivoController
 @inject NavigationManager Nav
 @inject DialogService DialogService
@@ -77,6 +78,7 @@
     int marcaId = 0;
     IEnumerable<MarcaDispositivo> listaMarcas;
     Clientes clientes = new Clientes();
+    List<Clientes> listaClientes = new ();
     MarcaDispositivo marcas = new MarcaDispositivo();
 
     public async Task OpenAgregarCliente()
@@ -91,8 +93,13 @@
 
     public async Task OpenVistaClientes()
     {
-        await DialogService.OpenAsync<FormListCliente>("Lista de clientes de la empresa", null,
-        new DialogOptions(){
+        await DialogService.OpenAsync<FormListCliente>("Lista de clientes de la empresa",
+        new Dictionary<string, object>()
+        {
+            {"ModoBusqueda", false}
+        },
+        new DialogOptions()
+        {
             Width = "900px",
             Height = "550px",
             Resizable = true,
@@ -104,7 +111,21 @@
 
     public async Task BuscarCliente()
     {
-
+        listaClientes = await clienteController.BuscarPorNombreAsync(clientes);
+        await DialogService.OpenAsync<FormListCliente>("Resultados de busqueda",
+        new Dictionary<string, object>()
+        {
+            {"ModoBusqueda", true},
+            {"ClientesBuscados", listaClientes}
+        },
+        new DialogOptions()
+            {
+                Width = "900px",
+                Height = "550px",
+                Resizable = true,
+                Draggable = true
+            }
+        );
     }
 
     public async Task AgregarMarca(MarcaDispositivo datos)

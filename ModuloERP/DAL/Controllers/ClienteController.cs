@@ -4,6 +4,7 @@ using Microsoft.Identity.Client;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -19,6 +20,7 @@ namespace DAL.Controllers
         Task<int> EliminarCliente(Clientes clientes);
         Task<Clientes?> ObtenerPorIdAsync(int id);
         Task<(List<Clientes> items, int totalCount)> ListarPaginadoAsync(int skip, int take, string? sortProperty, string? sortOrder);
+        Task<List<Clientes>> BuscarPorNombreAsync(Clientes clientes);
     }
 
     //Clase para control de datos de la tabla Clientes
@@ -38,7 +40,7 @@ namespace DAL.Controllers
         {
             using var context = await _contextFactory.CreateDbContextAsync();
             return await context.Clientes.ToListAsync();
-        }
+        }//Eliminar luego del primer Merge
         public async Task<int> InsertarAsync(Clientes clientes)
         {
             clientes.FechaRegistro = DateTime.Now;
@@ -116,6 +118,19 @@ namespace DAL.Controllers
                 .ToListAsync();
 
             return (items, total);
+        }
+        public async Task<List<Clientes>> BuscarPorNombreAsync(Clientes clientes)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            if (string.IsNullOrWhiteSpace(clientes.Nombre))
+                return new List<Clientes>();
+
+            clientes.Nombre = clientes.Nombre.Trim();
+            return await context.Clientes
+                .Where(c => c.Nombre.Contains(clientes.Nombre) && c.Activo)
+                .OrderBy(c => c.Nombre)
+                .ToListAsync();
         }
     }
 }

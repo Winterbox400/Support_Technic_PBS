@@ -1,18 +1,2 @@
 ﻿body {
 }
-
-.form-alineado {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-}
-
-.campo-completo {
-    width: 85%;
-    margin-bottom: 0;
-}
-
-.boton-alineado {
-    margin-bottom: 0;
-    align-self: flex-end;
-}

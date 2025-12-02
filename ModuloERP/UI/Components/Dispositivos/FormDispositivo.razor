@@ -2,6 +2,7 @@
 @using DAL.Controllers
 @using EL.Entidades
 @inject IDispositivoController dispositivoController
+@inject IMarcaDispositivoController marcaDispositivoController
 @inject NavigationManager Nav
 @inject DialogService DialogService
 @using Radzen
@@ -26,33 +27,44 @@
                     <RadzenButton Text="Eliminar" ButtonStyle="ButtonStyle.Success"></RadzenButton> *@
                 </RadzenStack>
             </RadzenTabsItem>
+
             <RadzenTabsItem Text="Clientes">
-                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Normal" JustifyContent="JustifyContent.End" Gap="2rem" Wrap="FlexWrap.Wrap">
-
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Start" Gap="2rem" Wrap="FlexWrap.Wrap">
                     <RadzenButton Click=@OpenVistaClientes Icon="Eye_Tracking" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>@*FaltaAgregarLaFunciónVisualizarTodosLosClientes*@
-
-                    <RadzenTemplateForm TItem="Clientes" Data="clientes" Submit="@Buscar" Style="width: 75%">
-                        <RadzenFormField Text="Buscar por nombre" Style="width: 85%">
-                            <ChildContent>
-                                <RadzenTextBox Name="BuscarNombre" @bind-Value=clientes.Nombre></RadzenTextBox>
-                            </ChildContent>
-                            <Helper>
-                                <RadzenRequiredValidator Component="BuscarNombre" Text="* Ingrese un nombre para buscar *"></RadzenRequiredValidator>
-                            </Helper>
-                        </RadzenFormField>
-
-                        <RadzenButton Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Success" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>@*FaltaAgregarElClickBuscarCliente*@
+                    <RadzenTemplateForm class="rz-w-75" TItem="Clientes" Data="clientes" Submit="@BuscarCliente">
+                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="2rem">
+                            <RadzenFormField Text="Buscar por nombre" Style="width: 700px">
+                                <ChildContent>
+                                    <RadzenTextBox Name="BuscarNombre" @bind-Value=clientes.Nombre></RadzenTextBox>
+                                </ChildContent>
+                                <Helper>
+                                    <RadzenRequiredValidator Component="BuscarNombre" Text="* Ingrese un nombre para buscar *"></RadzenRequiredValidator>
+                                </Helper>
+                            </RadzenFormField>
+                            <RadzenButton Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Success" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>@*FaltaAgregarElClickBuscarCliente*@
+                        </RadzenStack>
                     </RadzenTemplateForm>
-
                     <RadzenButton Click=@OpenAgregarCliente Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>
-
                 </RadzenStack>
             </RadzenTabsItem>
+
             <RadzenTabsItem Text="Marcas">
-                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Normal" JustifyContent="JustifyContent.End" Gap="2rem" Wrap="FlexWrap.Wrap">
-                    <RadzenButton Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Base"></RadzenButton>
-                    <RadzenButton Text="Editar" ButtonStyle="ButtonStyle.Base"></RadzenButton>
-                    <RadzenButton Text="Eliminar" ButtonStyle="ButtonStyle.Base"></RadzenButton>
+                <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Start" Gap="2rem" Wrap="FlexWrap.Wrap">
+                    <RadzenTemplateForm Style="width: 100%; max-width: 600px" TItem="MarcaDispositivo" Data="marcas" Submit="@AgregarMarca">
+                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="2rem">
+                            <RadzenFormField Text="Agregar Marca" Style="width: 500px">
+                                <ChildContent>
+                                    <RadzenTextBox Name="AgregarMarca" @bind-Value=marcas.Nombre></RadzenTextBox>
+                                </ChildContent>
+                                <Helper>
+                                    <RadzenRequiredValidator Component="AgregarMarca" Text="*Nombre de marca es requerido *"></RadzenRequiredValidator>
+                                </Helper>
+                            </RadzenFormField>
+                            <RadzenButton Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Base" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>
+                        </RadzenStack>
+                    </RadzenTemplateForm>
+                    <RadzenDropDown TValue="int" @bind-Value=@marcaId Data=@listaMarcas TextProperty="@nameof(MarcaDispositivo.Nombre)" ValueProperty="@nameof(MarcaDispositivo.IdMarcaDispositivo)" Name="MarcaDropDown"></RadzenDropDown>
+                    <RadzenButton Click=@EliminarMarcaAsync Icon="Delete" Text="Eliminar" ButtonStyle="ButtonStyle.Base"></RadzenButton>
                 </RadzenStack>
             </RadzenTabsItem>
         </Tabs>
@@ -62,7 +74,10 @@
 @code {
     int selectedIndex = 0;
     int usuarioId = 1;//Prueba de Dialog (Como si tuviesemos el Id de un usuario)
+    int marcaId = 0;
+    IEnumerable<MarcaDispositivo> listaMarcas;
     Clientes clientes = new Clientes();
+    MarcaDispositivo marcas = new MarcaDispositivo();
 
     public async Task OpenAgregarCliente()
     {
@@ -87,8 +102,56 @@
         );
     }
 
-    public async Task Buscar()
+    public async Task BuscarCliente()
     {
-        
+
+    }
+
+    public async Task AgregarMarca(MarcaDispositivo datos)
+    {
+        int idGenerado = await marcaDispositivoController.InsertarAsync(datos);
+
+        if (idGenerado > 0)
+        {
+            datos.IdMarcaDispositivo = idGenerado;
+            listaMarcas = listaMarcas.Append(datos);
+            marcas.Nombre = string.Empty;
+
+            await DialogService.Alert("Marca guardado exitosamente", "Éxito");
+
+            DialogService.Close(true);
+        }
+        else
+        {
+            await DialogService.Alert("Error al guardar los datos", "Error");
+        }
+    }
+    public async Task EliminarMarcaAsync()
+    {
+        MarcaDispositivo datos = new MarcaDispositivo();
+        datos.IdMarcaDispositivo = marcaId;
+        int idGenerado = await marcaDispositivoController.EliminarMarcaAsync(datos);
+
+        if (idGenerado > 0)
+        {
+            await DialogService.Alert("Marca Eliminada exitosamente", "Éxito");
+            DialogService.Close(true);
+        }
+        else
+        {
+            await DialogService.Alert("Error al Eliminado los datos", "Error");
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        await CargarMarcas();
+    }
+
+    private async Task CargarMarcas()
+    {
+        listaMarcas = await marcaDispositivoController.ListaAsync();
     }
 }

@@ -71,10 +71,11 @@
 @code {
     [Parameter] public int usuarioId { get; set; }
     [Parameter] public bool modoEdicion { get; set; }
+    [Parameter] public int? dispositivoId { get; set; }
     Dispositivo dispositivo = new Dispositivo();
     int? clienteId;
     int? marcasId;
-    bool garantia;
+    bool? garantia;
     IEnumerable<Clientes> listaClientes;
     IEnumerable<MarcaDispositivo> listaMarcas;
 
@@ -99,6 +100,25 @@
                 await DialogService.Alert("Error al guardar los datos", "Error");
             }
         }
+        else if (modoEdicion == true)
+        {
+            dispositivo.IdUsuarioActualiza = usuarioId;
+            dispositivo.IdCliente = clienteId;
+            dispositivo.IdMarcaDispositivo = marcasId;
+            dispositivo.Garantia = garantia;
+
+            int idGenerado = await dispositivoController.EditarDispositivo(dispositivo);
+
+            if (idGenerado > 0)
+            {
+                await DialogService.Alert("Cliente guardado con exitosamente", "Éxito");
+                DialogService.Close(true);
+            }
+            else
+            {
+                await DialogService.Alert("Error al guardar los datos", "Error");
+            }
+        }
 
 
     }
@@ -106,9 +126,14 @@
     {
         await base.OnInitializedAsync();
 
-        if (modoEdicion)
+        if (modoEdicion == true)
         {
-            
+            await CargarClientes();
+            await CargarMarcas();
+            dispositivo = await dispositivoController.ObtenerPorIdAsync(dispositivoId);
+            marcasId = dispositivo.IdMarcaDispositivo;
+            clienteId = dispositivo.IdCliente;
+            garantia = dispositivo.Garantia;
         }
         else
         {

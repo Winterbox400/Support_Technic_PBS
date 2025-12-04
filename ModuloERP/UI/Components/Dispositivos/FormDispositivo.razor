@@ -26,11 +26,11 @@
                                     <RadzenRequiredValidator Component="BuscarDispositivo" Text="* Ingrese un nombre para buscar *"></RadzenRequiredValidator>
                                 </Helper>
                             </RadzenFormField>
-                            <RadzenButton class="rz-background-color-info-dark" Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Info" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>
+                            <RadzenButton Click=@BuscarNombreDispositivo class="rz-background-color-info-dark" Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Info" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>
                         </RadzenStack>
                     </RadzenTemplateForm>
-                    <RadzenButton class="rz-background-color-info-dark" Icon="Delete" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
-                    <RadzenButton class="rz-background-color-info-dark" Icon="Edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
+                    <RadzenButton Click="@EliminarCliente" class="rz-background-color-info-dark" Icon="Delete" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
+                    <RadzenButton Click=@OpenEditarDispositivo class="rz-background-color-info-dark" Icon="Edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
                     <RadzenButton Click=@OpenAgregarDispositivo class="rz-background-color-info-dark" Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
                 </RadzenStack>
             </RadzenTabsItem>
@@ -106,7 +106,7 @@
             <RadzenDataGridColumn Property="@nameof(VistaGeneral.Garantia)" Title="Garantia" Frozen="false" TextAlign="TextAlign.Center">
                 <Template Context="data">
                     @((data.Garantia == true) ? "Sí" :
-                         (data.Garantia == false) ? "No" : "—")
+                                     (data.Garantia == false) ? "No" : "—")
                 </Template>
             </RadzenDataGridColumn>
         </Columns>
@@ -128,6 +128,7 @@
     VistaGeneral vistaGeneral = new VistaGeneral();
     //Variables Para Grid
     List<VistaGeneral> listaDispositivo = new();
+    List<VistaGeneral> listVistaGeneral = new();
     IList<VistaGeneral> ItemSelected;
     int totalDispositivos = 0;
     public bool ModoBusqueda = false;
@@ -150,7 +151,43 @@
             }
         );
     }
+    public async Task OpenEditarDispositivo()
+    {
+        modoEdicion = true;
+        int? dispositivoId = ItemSelected[0].IdDispositivo;
+        await DialogService.OpenAsync<FormAgregarDispositivo>("Agregar dispositivo",
+        new Dictionary<string, object>()
+                {
+            {"usuarioId", usuarioId},//Prueba para pasar el Id de un usuario para registrar a un cliente
+            {"modoEdicion", modoEdicion},
+            {"dispositivoId", dispositivoId}
+                },
+        new DialogOptions()
+            {
+                Width = "700px",
+                Height = "420px",
+                Resizable = true,
+                Draggable = true
+            }
+        );
+    }
 
+    public async Task EliminarCliente()
+    {
+        Dispositivo datos = new Dispositivo();
+        datos.IdDispositivo = ItemSelected[0].IdDispositivo.GetValueOrDefault();
+        int idGenerado = await dispositivoController.EliminarDispositivo(datos);
+
+        if (idGenerado > 0)
+        {
+            await DialogService.Alert("Cliente Eliminado exitosamente", "Éxito");
+            DialogService.Close(true);
+        }
+        else
+        {
+            await DialogService.Alert("Error al Eliminado los datos", "Error");
+        }
+    }
 
     public async Task OpenAgregarCliente()
     {
@@ -203,8 +240,6 @@
 
         if (idGenerado > 0)
         {
-            datos.IdMarcaDispositivo = idGenerado;
-            listaMarcas = listaMarcas.Append(datos);
             marcas.Nombre = string.Empty;
 
             await DialogService.Alert("Marca guardado exitosamente", "Éxito");
@@ -249,8 +284,19 @@
 
     public async Task BuscarNombreDispositivo()
     {
-        
+        listaDispositivo = await dispositivoController.BuscarPorNombreAsync(vistaGeneral);
+        OnParametersSet();
     }
+
+    protected override void OnParametersSet()
+    {
+        if (ModoBusqueda && listaDispositivo != null)
+        {
+            listVistaGeneral = listaDispositivo;
+            totalDispositivos = listaDispositivo.Count;
+        }
+    }
+
     private async Task LoadData(LoadDataArgs args)
     {
         if (ModoBusqueda == true)
@@ -270,10 +316,11 @@
             skip: args.Skip.GetValueOrDefault(0),
             take: args.Top.GetValueOrDefault(8),
             sortProperty,
-            sortOrder
+            sortOrder,
+            args.Filter
         );
 
-        listaDispositivo = resultado.items;
+        listaDispositivo = resultado.items ?? new List<VistaGeneral>();
         totalDispositivos = resultado.totalCount;
     }
 }

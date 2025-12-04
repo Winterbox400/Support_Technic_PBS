@@ -14,6 +14,8 @@ namespace DAL.Controllers
         Task<int> InsertarAsync(Dispositivo dispositivo);
         Task<int> EditarDispositivo(Dispositivo dispositivo);
         Task<int> EliminarDispositivo(Dispositivo dispositivo);
+        Task<Dispositivo?> ObtenerPorIdAsync(int? id);
+        Task<List<VistaGeneral>> BuscarPorNombreAsync(VistaGeneral vistaGeneral);
     }
     public class DispositivoController : IDispositivoController
     {
@@ -77,6 +79,24 @@ namespace DAL.Controllers
             existente.Activo = dispositivo.Activo;
 
             return await context.SaveChangesAsync();
+        }
+        public async Task<Dispositivo?> ObtenerPorIdAsync(int? id)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+            return await context.Dispositivos.FirstOrDefaultAsync(d => d.IdDispositivo == id);
+        }
+        public async Task<List<VistaGeneral>> BuscarPorNombreAsync(VistaGeneral vistaGeneral)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+
+            if (string.IsNullOrWhiteSpace(vistaGeneral.Cliente))
+                return new List<VistaGeneral>();
+
+            vistaGeneral.Cliente = vistaGeneral.Cliente.Trim();
+            return await context.VistaGeneral
+                .Where(c => c.Cliente.Contains(vistaGeneral.Cliente))
+                .OrderBy(c => c.Cliente)
+                .ToListAsync();
         }
     }
 }

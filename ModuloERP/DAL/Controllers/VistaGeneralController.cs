@@ -6,12 +6,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Linq.Dynamic.Core;
 
 namespace DAL.Controllers
 {
     public interface IVistaGeneralController
     {
-        Task<(List<VistaGeneral> items, int totalCount)> ListarPaginadoAsync(int skip, int take, string? sortProperty, string? sortOrder);
+        Task<(List<VistaGeneral> items, int totalCount)> ListarPaginadoAsync(int skip, int take, string? sortProperty, string? sortOrder, string? filter);
     }
     public class VistaGeneralController : IVistaGeneralController
     {
@@ -23,11 +24,16 @@ namespace DAL.Controllers
         {
             _contextFactory = contextFactory;
         }
-        public async Task<(List<VistaGeneral>? items, int totalCount)> ListarPaginadoAsync(int skip, int take, string? sortProperty, string? sortOrder)
+        public async Task<(List<VistaGeneral>? items, int totalCount)> ListarPaginadoAsync(int skip, int take, string? sortProperty, string? sortOrder, string? filter)
         {
             using var context = await _contextFactory.CreateDbContextAsync();
 
-            var query = context.VistaGeneral.AsNoTracking();
+            IQueryable<VistaGeneral> query = context.VistaGeneral.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(filter))
+            {
+                query = query.Where(filter);
+            }
 
             if (!string.IsNullOrEmpty(sortProperty) && !string.IsNullOrEmpty(sortOrder))
             {

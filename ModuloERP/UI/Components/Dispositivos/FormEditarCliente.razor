@@ -74,8 +74,6 @@
 
     private async Task Guardar(Clientes datos)
     {
-        datos.IdUsuarioRegistra = usuarioId;
-
         datos.IdUsuarioActualiza = usuarioId;
 
         int idGenerado = await clienteController.EditarCliente(datos);

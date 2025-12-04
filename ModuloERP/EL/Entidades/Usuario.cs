@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace EL.Entidades;
 
 [Table("Usuarios")]
-public partial class Usuario
+public class Usuario
 {
     [Key]
     [Column("IdUsuario")]
@@ -21,6 +21,12 @@ public partial class Usuario
     [Column("UserPassword")]
     [Required]
     public byte[] UserPassword { get; set; } = null!;
+    [Column("Bloqueado")]
+    [Required]
+    public bool Bloqueado { get; set; }
+    [Column("Intentos")]
+    [Required]
+    public byte Intentos { get; set; }
     [Column("IdRol")]
     public int? IdRol { get; set; }
     [Column("Activo")]

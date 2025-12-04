@@ -27,7 +27,7 @@ public partial class Dispositivo
     public string? NumeroSerie { get; set; }
     [Column("Garantia")]
     [Required]
-    public DateOnly Garantia { get; set; }
+    public bool Garantia { get; set; }
     [Column("Observacion")]
     [MaxLength(1000)]
     public string? Observacion { get; set; }

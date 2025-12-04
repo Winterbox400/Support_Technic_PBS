@@ -14,7 +14,7 @@ public partial class ModuloERPContext : DbContext
         public virtual DbSet<Dispositivo> Dispositivos { get; set; }
         public virtual DbSet<Falla> Fallas { get; set; }
         public virtual DbSet<MarcaDispositivo> MarcaDispositivos { get; set; }
-        public virtual DbSet<OrdenTrabajo> OrdenTrabajos { get; set; }
+        public virtual DbSet<OrdenTrabajo> OrdenTrabajo { get; set; }
         public virtual DbSet<OrdenTrabajoFalla> OrdenTrabajoFallas { get; set; }
         public virtual DbSet<OrdenTrabajoSolucione> OrdenTrabajoSoluciones { get; set; }
         public virtual DbSet<Presupuesto> Presupuestos { get; set; }

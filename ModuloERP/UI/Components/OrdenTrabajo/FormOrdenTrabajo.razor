@@ -1,0 +1,221 @@
+﻿@page "/OrdenTrabajoForm"
+@layout MainLayout
+@rendermode InteractiveServer
+@inject DialogService DialogService
+@inject IRadzenMessages RadzenMessages
+@using EL.Entidades;
+@using DAL.Controllers;
+@using static EL.Entidades.Enums;
+
+@inject IClienteController ClienteController
+@inject IOrdenTrabajoController OrdenTrabajoController
+
+<RadzenRow AlignItems="AlignItems.Center">
+	<RadzenColumn Size="12">
+					<RadzenRow>
+						<RadzenColumn Size="10">
+		<RadzenText Text="Clientes" TextStyle="TextStyle.Subtitle2" />
+
+		<RadzenDropDown TValue="int?"
+		@bind-Value="ordenTrabajo.IdCliente"
+		Data="@ClienteData"
+		TextProperty="Nombre"
+		ValueProperty="IdCliente"
+		Change="OnClienteChange"
+		Placeholder="Seleccione un cliente"
+		Style="width:100%;"
+		AllowFiltering="true"
+		FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+		AllowVirtualization="true" />
+
+		<RadzenText Text="Marcas" TextStyle="TextStyle.Subtitle2" />
+
+		<RadzenDropDown TValue="int?"
+		@bind-Value="ordenTrabajo.IdMarcaDispositivo"
+		Data="@MarcasData"
+		TextProperty="Nombre"
+		ValueProperty="IdMarcaDispositivo"
+		Change="OnMarcaChange"
+		Placeholder="Seleccione la marca"
+		Style="width:100%;"
+		AllowFiltering="true"
+		FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+		AllowVirtualization="true" />
+
+		<RadzenText Text="Dispositivos" TextStyle="TextStyle.Subtitle2" />
+
+		<RadzenDropDown TValue="int?"
+		@bind-Value="ordenTrabajo.IdDispositivo"
+		Data="@DispositivoData"
+		TextProperty="Modelo"
+		ValueProperty="IdDispositivo"
+		Change="OnDispositivosChange"
+		Placeholder="Seleccione el dispositivo"
+		Style="width:100%;"
+		AllowFiltering="true"
+		FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+		AllowVirtualization="true" />
+
+		<RadzenRow>
+			<div>
+				<RadzenText Text="Agregar Fallas" TextStyle="TextStyle.Subtitle2" />
+
+				<RadzenButton Text="Fallas"
+				ButtonStyle="ButtonStyle.Primary" />
+			</div>
+			<div>
+				<RadzenText Text="Agregar Soluciones" TextStyle="TextStyle.Subtitle2" />
+
+				<RadzenButton Text="Soluciones"
+				ButtonStyle="ButtonStyle.Info" />
+			</div>
+		</RadzenRow>
+		<RadzenText Text="Fecha de recepción" TextStyle="TextStyle.Subtitle2" />
+
+		<RadzenDatePicker @bind-Value=ordenTrabajo.FechaRecibido
+		Change="FechaRecibido"
+		ShowTime=false
+		HourFormat="12"
+		Style="width:100%"
+		DateFormat="dd/MM/yyyy"
+		AllowInput="false"
+		ShowButton="false"
+		Placeholder="DD/MM/AAAA" />
+
+		<RadzenText Text="Restaurar dispositivos:" TextStyle="TextStyle.Subtitle2" />
+
+		<RadzenCheckBox @bind-Value="@ordenTrabajo.RestaurarDispositivo" Class="mb-3" />
+
+		<RadzenText Text="Observaciones:" TextStyle="TextStyle.Subtitle2" />
+
+		<RadzenTextArea @bind-Value="@ordenTrabajo.Observaciones" MaxLength="100"
+		Class="w-100 mb-2"
+		Rows="3"
+		@oninput="@(e => ordenTrabajo.Observaciones = (e.Value?.ToString() ?? string.Empty))" />
+
+		<RadzenRow>
+			<RadzenButton Text="Guardar"
+			ButtonStyle="ButtonStyle.Success" />
+
+			<RadzenButton Text="Cancelar"
+			ButtonStyle="ButtonStyle.Danger" />
+		</RadzenRow>
+			</RadzenColumn>
+		</RadzenRow>
+	</RadzenColumn>
+</RadzenRow>
+
+@code {
+	protected IEnumerable<Clientes>? ClienteData { get; set; }
+	protected IEnumerable<MarcaDispositivo>? MarcasData { get; set; }
+	protected IEnumerable<Dispositivo>? DispositivoData { get; set; }
+	private vOrdenTrabajo ordenTrabajo = new();
+	protected int MarcaSelected { get; set; }
+	protected int ClienteSelected { get; set; }
+	protected int DispositivoSelected { get; set; }
+
+	protected override async Task OnInitializedAsync()
+	{
+		await LoadScreen();
+	}
+	private async Task LoadScreen()
+	{
+
+		ClienteData = await ClienteController.ListaAsync();
+
+		StateHasChanged();
+	}
+
+	void OnMarcaChange(object value)
+	{
+		MarcaSelected = (int)value;
+		ordenTrabajo.IdMarcaDispositivo = MarcaSelected;
+	}
+	void OnClienteChange(object value)
+	{
+		ClienteSelected = (int)value;
+		ordenTrabajo.IdCliente = ClienteSelected;
+	}
+	void OnDispositivosChange(object value)
+	{
+		DispositivoSelected = (int)value;
+		ordenTrabajo.IdDispositivo = DispositivoSelected;
+	}
+	private async Task FechaRecibido()
+	{
+		var recibido = ordenTrabajo.FechaRecibido;
+
+		if (recibido > DateTime.Now)
+		{
+			await RadzenMessages.ShowAlert(DialogService, "La fecha de recibido no puede ser una fecha futura.", eIcon.warning, eAlign.center);
+			return;
+		}
+
+		return;
+	}
+	private async Task Guardar()
+	{
+		if (!await Validar())
+			return;
+		var entidad = new OrdenTrabajo();
+		if (ordenTrabajo.IdOrdenTrabajo > 0)
+		{
+			var resultado = await OrdenTrabajoController.Update(entidad);
+			if (!resultado)
+			{
+				await RadzenMessages.ShowAlert(DialogService, "No se ha podido actualizar la orden de trabajo.", eIcon.error, eAlign.center);
+				return;
+			}
+			await RadzenMessages.ShowAlert(DialogService, "La orden de trabajo se actualizó correctamente.", eIcon.success, eAlign.center);
+			await LoadScreen();
+			StateHasChanged();
+		}
+		await OrdenTrabajoController.Insert(entidad);
+		await LoadScreen();
+		StateHasChanged();
+		await RadzenMessages.ShowAlert(DialogService, "La orden de trabajo se guardó correctamente.", eIcon.success, eAlign.center);
+	}
+	private async Task<bool> Validar()
+	{
+		if (ordenTrabajo.IdMarcaDispositivo == 0)
+		{
+			await DialogService.Alert("Debe selecionar una marca.");
+			return false;
+		}
+		if (ordenTrabajo.IdDispositivo == 0)
+		{
+			await DialogService.Alert("Debe seleccionar un dispositivo.");
+			return false;
+		}
+		if (ordenTrabajo.IdFalla == 0)
+		{
+			await DialogService.Alert("Debe seleccionar las fallas del dispositivo.");
+			return false;
+		}
+		if (ordenTrabajo.IdSolucion == 0)
+		{
+			await DialogService.Alert("Debe seleccionar las soluciones.");
+			return false;
+		}
+		if (ordenTrabajo.FechaRecibido == null)
+		{
+			await DialogService.Alert("Debe agregar la fecha en la que se recibe el equipo.");
+			return false;
+		}
+		if (ordenTrabajo.Observaciones == null)
+		{
+			await DialogService.Alert("Debe agregar las observaciones al equipo.");
+			return false;
+		}
+		if (ordenTrabajo.IdCliente == 0)
+	{
+			await DialogService.Alert("Debe seleccionar al cliente.");
+			return false;
+		}
+		return true;
+	}
+	void LimpiarFormulario()
+	{
+		ordenTrabajo = new vOrdenTrabajo();
+	}
+}

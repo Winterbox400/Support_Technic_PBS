@@ -29,6 +29,7 @@ builder.Services.AddScoped<IRolesController, RolesController>();//Interfaz Roles
 builder.Services.AddScoped<IServicioController, ServicioController>();//Interfaz ServicioController
 builder.Services.AddScoped<ISolucionController, SolucionController>();//Interfaz SolucionController
 builder.Services.AddScoped<IUsuarioController, UsuarioController>();//Interfaz UsuarioController
+builder.Services.AddScoped<IVistaGeneralController, VistaGeneralController>();//Vista General para Grids
 
 //SERVICIOS PARA USO DEL SISTEMA E INTERFACES GRAFICAS
 builder.Services.AddScoped<DialogService>();

@@ -4,34 +4,40 @@
 @inject IDispositivoController dispositivoController
 @inject IClienteController clienteController
 @inject IMarcaDispositivoController marcaDispositivoController
+@inject IVistaGeneralController vistaGeneralController
 @inject NavigationManager Nav
 @inject DialogService DialogService
 @using Radzen
 @using Radzen.Blazor
 
 
-
-@* <div class="button_panel">
-
-</div> *@
-@* <RadzenCard>
-    <p>Hey como estan a todos y a todas el dia de hoy, soy un card.</p>
-</RadzenCard> *@
-
 <div>
     <RadzenTabs RenderMode="TabRenderMode.Client" @bind-SelectedIndex=@selectedIndex TabPosition="TabPosition.TopRight">
         <Tabs>
             <RadzenTabsItem Text="Dispositivos">
-                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Normal" JustifyContent="JustifyContent.End" Gap="2rem" Wrap="FlexWrap.Wrap">
-                    <RadzenButton Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Success"></RadzenButton>
-                    @*<RadzenButton Text="Editar" ButtonStyle="ButtonStyle.Success"></RadzenButton>
-                    <RadzenButton Text="Eliminar" ButtonStyle="ButtonStyle.Success"></RadzenButton> *@
+                <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Start" Gap="1.5rem" Wrap="FlexWrap.Wrap">
+                    <RadzenTemplateForm class="rz-w-auto" TItem="VistaGeneral" Data="vistaGeneral" Submit="@BuscarNombreDispositivo">
+                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="2rem">
+                            <RadzenFormField Text="Buscar por nombre de cliente" Style="width: 600px">
+                                <ChildContent>
+                                    <RadzenTextBox Name="BuscarDispositivo" @bind-Value=vistaGeneral.Cliente></RadzenTextBox>
+                                </ChildContent>
+                                <Helper>
+                                    <RadzenRequiredValidator Component="BuscarDispositivo" Text="* Ingrese un nombre para buscar *"></RadzenRequiredValidator>
+                                </Helper>
+                            </RadzenFormField>
+                            <RadzenButton class="rz-background-color-info-dark" Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Info" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>
+                        </RadzenStack>
+                    </RadzenTemplateForm>
+                    <RadzenButton class="rz-background-color-info-dark" Icon="Delete" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
+                    <RadzenButton class="rz-background-color-info-dark" Icon="Edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
+                    <RadzenButton Click=@OpenAgregarDispositivo class="rz-background-color-info-dark" Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
                 </RadzenStack>
             </RadzenTabsItem>
 
             <RadzenTabsItem Text="Clientes">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Start" Gap="2rem" Wrap="FlexWrap.Wrap">
-                    <RadzenButton Click=@OpenVistaClientes Icon="Eye_Tracking" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>@*FaltaAgregarLaFunciónVisualizarTodosLosClientes*@
+                    <RadzenButton Click=@OpenVistaClientes Icon="Eye_Tracking" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>
                     <RadzenTemplateForm class="rz-w-75" TItem="Clientes" Data="clientes" Submit="@BuscarCliente">
                         <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="2rem">
                             <RadzenFormField Text="Buscar por nombre" Style="width: 700px">
@@ -42,7 +48,7 @@
                                     <RadzenRequiredValidator Component="BuscarNombre" Text="* Ingrese un nombre para buscar *"></RadzenRequiredValidator>
                                 </Helper>
                             </RadzenFormField>
-                            <RadzenButton Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Success" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>@*FaltaAgregarElClickBuscarCliente*@
+                            <RadzenButton Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Success" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>
                         </RadzenStack>
                     </RadzenTemplateForm>
                     <RadzenButton Click=@OpenAgregarCliente Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>
@@ -71,15 +77,80 @@
         </Tabs>
     </RadzenTabs>
 </div>
+<RadzenCard>
+    <RadzenDataGrid
+    TItem="VistaGeneral"
+    Data="@listaDispositivo"
+    Count="@totalDispositivos"
+    LoadData="@LoadData"
+    AllowPaging=true
+    PageSize="8"
+    AllowSorting=true
+    AllowFiltering=true
+    AllowAlternatingRows=false
+    FilterMode="FilterMode.Advanced"
+    PagerHorizontalAlign="HorizontalAlign.Left"
+    ShowPagingSummary=true
+    ColumnWidth="100px"
+    LogicalFilterOperator="LogicalFilterOperator.Or"
+    SelectionMode="DataGridSelectionMode.Single"
+    AllowVirtualization="false"
+    @bind-Value=@ItemSelected>
+
+        <Columns>
+            <RadzenDataGridColumn Property="@nameof(VistaGeneral.Cliente)" Title="Nombre del Cliente" Frozen="true" TextAlign="TextAlign.Left"/>
+            <RadzenDataGridColumn Property="@nameof(VistaGeneral.Modelo)" Title="Modelo Dispositivo" Frozen="true" TextAlign="TextAlign.Left"/>
+            <RadzenDataGridColumn Property="@nameof(VistaGeneral.NumeroSerie)" Title="N° Serie" Frozen="false" TextAlign="TextAlign.Center"/>
+            <RadzenDataGridColumn Property="@nameof(VistaGeneral.Marca)" Title="Marca" Frozen="false" TextAlign="TextAlign.Center"/>
+            <RadzenDataGridColumn Property="@nameof(VistaGeneral.Especificaciones)" Title="Especificaciones" Frozen="false" TextAlign="TextAlign.Left" Width="200px"/>
+            <RadzenDataGridColumn Property="@nameof(VistaGeneral.Garantia)" Title="Garantia" Frozen="false" TextAlign="TextAlign.Center">
+                <Template Context="data">
+                    @((data.Garantia == true) ? "Sí" :
+                         (data.Garantia == false) ? "No" : "—")
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+
+    </RadzenDataGrid>
+
+</RadzenCard>
 
 @code {
     int selectedIndex = 0;
     int usuarioId = 1;//Prueba de Dialog (Como si tuviesemos el Id de un usuario)
     int marcaId = 0;
+    bool modoEdicion;
     IEnumerable<MarcaDispositivo> listaMarcas;
     Clientes clientes = new Clientes();
     List<Clientes> listaClientes = new ();
     MarcaDispositivo marcas = new MarcaDispositivo();
+    Dispositivo dispositivo = new Dispositivo();
+    VistaGeneral vistaGeneral = new VistaGeneral();
+    //Variables Para Grid
+    List<VistaGeneral> listaDispositivo = new();
+    IList<VistaGeneral> ItemSelected;
+    int totalDispositivos = 0;
+    public bool ModoBusqueda = false;
+
+    public async Task OpenAgregarDispositivo()
+    {
+        modoEdicion = false;
+        await DialogService.OpenAsync<FormAgregarDispositivo>("Agregar dispositivo",
+        new Dictionary<string, object>()
+            {
+            {"usuarioId", usuarioId},//Prueba para pasar el Id de un usuario para registrar a un cliente
+            {"modoEdicion", modoEdicion}
+            },
+        new DialogOptions()
+            {
+                Width = "700px",
+                Height = "420px",
+                Resizable = true,
+                Draggable = true
+            }
+        );
+    }
+
 
     public async Task OpenAgregarCliente()
     {
@@ -104,9 +175,7 @@
             Height = "550px",
             Resizable = true,
             Draggable = true
-        }
-
-        );
+        });
     }
 
     public async Task BuscarCliente()
@@ -169,10 +238,42 @@
         await base.OnInitializedAsync();
 
         await CargarMarcas();
+        await LoadData(new LoadDataArgs());
+
     }
 
     private async Task CargarMarcas()
     {
         listaMarcas = await marcaDispositivoController.ListaAsync();
+    }
+
+    public async Task BuscarNombreDispositivo()
+    {
+        
+    }
+    private async Task LoadData(LoadDataArgs args)
+    {
+        if (ModoBusqueda == true)
+            return;
+
+        string? sortProperty = null;
+        string? sortOrder = null;
+
+        //Procesa el OrderBy para dar instrucciones a EF
+        if (!string.IsNullOrEmpty(args.OrderBy))
+        {
+            sortProperty = args.OrderBy.Replace(" desc", "").Replace(" asc", "").Trim();
+            sortOrder = args.OrderBy.EndsWith("desc") ? "desc" : "asc";
+        }
+
+        var resultado = await vistaGeneralController.ListarPaginadoAsync(
+            skip: args.Skip.GetValueOrDefault(0),
+            take: args.Top.GetValueOrDefault(8),
+            sortProperty,
+            sortOrder
+        );
+
+        listaDispositivo = resultado.items;
+        totalDispositivos = resultado.totalCount;
     }
 }

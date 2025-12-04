@@ -108,4 +108,11 @@
             totalClientes = ClientesBuscados.Count;
         }
     }
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        await LoadData(new LoadDataArgs());
+
+    }
 }

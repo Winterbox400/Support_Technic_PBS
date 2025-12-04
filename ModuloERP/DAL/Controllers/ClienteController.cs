@@ -34,13 +34,14 @@ namespace DAL.Controllers
         {
             _contextFactory = contextFactory;
         }
-
-        //Metodo para mostrar los clientes de nuestra BD
         public async Task<List<Clientes>> ListaAsync()
         {
             using var context = await _contextFactory.CreateDbContextAsync();
-            return await context.Clientes.ToListAsync();
-        }//Eliminar luego del primer Merge
+            return await context.Clientes
+                .Where(m => m.Activo)
+                .OrderBy(m => m.Nombre)
+                .ToListAsync();
+        }
         public async Task<int> InsertarAsync(Clientes clientes)
         {
             clientes.FechaRegistro = DateTime.Now;

@@ -26,7 +26,7 @@ public partial class ModuloERPContext : DbContext
     #endregion
 
     #region Vista
-
+        public virtual DbSet<VistaGeneral> VistaGeneral { get; set; }
     #endregion
 
     #region StoreProcedure

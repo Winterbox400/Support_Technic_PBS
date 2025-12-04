@@ -1,0 +1,127 @@
+﻿@page "/AgregarDispositivo"
+@using EL.Entidades
+@using DAL.Controllers
+@inject IDispositivoController dispositivoController
+@inject IClienteController clienteController
+@inject IMarcaDispositivoController marcaDispositivoController
+@inject NavigationManager Nav
+@inject DialogService DialogService
+@using Radzen
+@using Radzen.Blazor
+
+<RadzenTemplateForm TItem="Dispositivo" Data="dispositivo" Submit="@Guardar">
+
+    <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="1rem" Wrap="FlexWrap.Wrap" Style="padding: 0.5rem">
+        <RadzenFormField class="rz-w-50" Text="Modelo del Dispositivo" Style="max-width: 300px">
+            <ChildContent>
+                <RadzenTextBox Name="Modelo" @bind-Value=dispositivo.Modelo></RadzenTextBox>
+            </ChildContent>
+        </RadzenFormField>
+        <RadzenFormField class="rz-w-50" Text="Numero de Serie" Style="max-width: 300px">
+            <ChildContent>
+                <RadzenTextBox Name="Serie" @bind-Value=dispositivo.NumeroSerie></RadzenTextBox>
+            </ChildContent>
+        </RadzenFormField>
+    </RadzenStack>
+
+    <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="1rem" Wrap="FlexWrap.Wrap" Style="padding: 0.5rem">
+        <RadzenFormField class="rz-w-50" Text="Clientes" Style="max-width: 300px">
+            <ChildContent>
+                <RadzenDropDown Placeholder="Selecciona un cliente" @bind-Value=@clienteId Data=@listaClientes TextProperty="@nameof(Clientes.Nombre)" ValueProperty="@nameof(Clientes.IdCliente)" Name="ClienteDropDown"></RadzenDropDown>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="ClienteDropDown" Text="* Se requiere un Cliente *"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+        <RadzenFormField class="rz-w-50" Text="Marca" Style="max-width: 300px">
+            <ChildContent>
+                <RadzenDropDown Placeholder="Selecciona una marca" @bind-Value=@marcasId Data=@listaMarcas TextProperty="@nameof(MarcaDispositivo.Nombre)" ValueProperty="@nameof(MarcaDispositivo.IdMarcaDispositivo)" Name="MarcaDropDown"></RadzenDropDown>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="MarcaDropDown" Text="* Se requiere una Marca *"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+    </RadzenStack>
+
+    <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="1rem" Wrap="FlexWrap.Wrap" Style="padding: 0.5rem">
+        <RadzenFormField class="rz-w-75" Text="Especificaciones del dispositivo" Style="max-width: 500px; width: 600px">
+            <ChildContent>
+                <RadzenTextBox Name="Especificaciones" @bind-Value=dispositivo.Especificaciones></RadzenTextBox>
+            </ChildContent>
+        </RadzenFormField>
+        <RadzenCheckBox @bind-Value=@garantia Name="GarantiaCheckBox"></RadzenCheckBox>
+        <RadzenLabel Text="Garantia" Component="GarantiaCheckBox" class="rz-ms-2"></RadzenLabel>
+    </RadzenStack>
+
+    <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="1rem" Wrap="FlexWrap.Wrap" Style="padding: 0.5rem">
+        <RadzenFormField class="rz-w-100" Text="Observaciones del Técnico" Style="max-width: 600px">
+            <ChildContent>
+                <RadzenTextBox Name="Observaciones" @bind-Value=dispositivo.Observacion></RadzenTextBox>
+            </ChildContent>
+        </RadzenFormField>
+    </RadzenStack>
+
+
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="5rem" Wrap="FlexWrap.Wrap" Style="padding: 0.4rem 0">
+        <RadzenButton Icon="Close" Text="Cancelar" Click="() => DialogService.Close(true)" ButtonStyle="ButtonStyle.Primary"></RadzenButton>
+        <RadzenButton Icon="save" Text="Guardar" ButtonType="ButtonType.Submit" ButtonStyle="ButtonStyle.Primary"></RadzenButton>
+    </RadzenStack>
+
+</RadzenTemplateForm>
+@code {
+    [Parameter] public int usuarioId { get; set; }
+    [Parameter] public bool modoEdicion { get; set; }
+    Dispositivo dispositivo = new Dispositivo();
+    int? clienteId;
+    int? marcasId;
+    bool garantia;
+    IEnumerable<Clientes> listaClientes;
+    IEnumerable<MarcaDispositivo> listaMarcas;
+
+
+    private async Task Guardar(Dispositivo dispositivo)
+    {
+        if (modoEdicion == false)
+        {
+            dispositivo.IdUsuarioRegistro = usuarioId;
+            dispositivo.IdCliente = clienteId;
+            dispositivo.IdMarcaDispositivo = marcasId;
+            dispositivo.Garantia = garantia;
+
+            int idGenerado = await dispositivoController.InsertarAsync(dispositivo);
+            if (idGenerado > 0)
+            {
+                await DialogService.Alert("Cliente guardado exitosamente", "Éxito");
+                DialogService.Close(true);
+            }
+            else
+            {
+                await DialogService.Alert("Error al guardar los datos", "Error");
+            }
+        }
+
+
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        if (modoEdicion)
+        {
+            
+        }
+        else
+        {
+            await CargarClientes();
+            await CargarMarcas();            
+        }
+    }
+    public async Task CargarClientes()
+    {
+        listaClientes = await clienteController.ListaAsync();
+    }
+    public async Task CargarMarcas()
+    {
+        listaMarcas = await marcaDispositivoController.ListaAsync();
+    }
+}

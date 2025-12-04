@@ -15,7 +15,6 @@ public partial class OrdenTrabajo
     [Required]
     public int NumeroConsecutivo { get; set; }
     [Column("IdDispositivo")]
-
     public int? IdDispositivo { get; set; }
     [Column("FechaRecibido")]
     [Required]
@@ -29,6 +28,8 @@ public partial class OrdenTrabajo
     [Column("Observaciones")]
     [MaxLength(1000)]
     public string? Observaciones { get; set; }
+    [Column("Actividad")]
+    public bool? Actividad { get; set; }
     [Column("Activo")]
     [Required]
     public bool Activo { get; set; }

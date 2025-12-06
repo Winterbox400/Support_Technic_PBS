@@ -1,0 +1,280 @@
+﻿@page "/Productos"
+@using DAL.Controllers
+@using EL.Entidades
+@inject IProductoController productoController
+@inject IServicioController servicioController
+@inject IvUnionProductoServicioController vUnionProductoServicioController
+@inject NavigationManager Nav
+@inject DialogService DialogService
+@using Radzen
+@using Radzen.Blazor
+
+<div>
+    <RadzenTabs RenderMode="TabRenderMode.Client" @bind-SelectedIndex=@selectedIndex TabPosition="TabPosition.TopRight">
+        <Tabs>
+            <RadzenTabsItem Icon="Category" Text="Productos">
+                <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Start" Gap="1.5rem" Wrap="FlexWrap.Wrap">
+                    <RadzenTemplateForm class="rz-w-auto" TItem="vUnionProductoServicio" Data="vUnionProductoServicio" Submit="@BuscarNombreProductoOrServicio">
+                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="2rem">
+                            <RadzenFormField Text="Buscar producto por su nombre" Style="width: 600px">
+                                <ChildContent>
+                                    <RadzenTextBox Name="BuscarProducto" @bind-Value=vUnionProductoServicio.Nombre></RadzenTextBox>
+                                </ChildContent>
+                                <Helper>
+                                    <RadzenRequiredValidator Component="BuscarProducto" Text="* Ingrese un nombre para buscar *"></RadzenRequiredValidator>
+                                </Helper>
+                            </RadzenFormField>
+                            <RadzenButton class="rz-background-color-info-dark" Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Info" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>@*Aquí quite la función Click=@BuscarNombreProductoOrServicio porque submit ya lo tenía, pero no se si así funciona hasta que funcione*@
+                        </RadzenStack>
+                    </RadzenTemplateForm>
+                    <RadzenButton Click="@EliminarProductoAsync" class="rz-background-color-info-dark" Icon="Delete" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
+                    <RadzenButton Click=@OpenEditarProductoAsync class="rz-background-color-info-dark" Icon="Edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
+                    <RadzenButton Click=@OpenAgregarProductoAsync class="rz-background-color-info-dark" Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
+                </RadzenStack>
+            </RadzenTabsItem>
+
+            <RadzenTabsItem Icon="Home_Repair_Service" Text="Servicios">
+                <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Start" Gap="1.5rem" Wrap="FlexWrap.Wrap">
+                    <RadzenTemplateForm class="rz-w-auto" TItem="vUnionProductoServicio" Data="vUnionProductoServicio" Submit="@BuscarNombreProductoOrServicio">
+                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="2rem">
+                            <RadzenFormField Text="Buscar servicio por su nombre" Style="width: 600px">
+                                <ChildContent>
+                                    <RadzenTextBox Name="BuscarServicio" @bind-Value=vUnionProductoServicio.Nombre></RadzenTextBox>
+                                </ChildContent>
+                                <Helper>
+                                    <RadzenRequiredValidator Component="BuscarServicio" Text="* Ingrese un nombre para buscar *"></RadzenRequiredValidator>
+                                </Helper>
+                            </RadzenFormField>
+                            <RadzenButton class="rz-background-color-success-dark" Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Success" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>@*Aquí quite la función Click=@BuscarNombreProductoOrServicio porque submit ya lo tenía, pero no se si así funciona hasta que funcione*@
+                        </RadzenStack>
+                    </RadzenTemplateForm>
+                    <RadzenButton Click="@EliminarServicioAsync" class="rz-background-color-success-dark" Icon="Delete" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>
+                    <RadzenButton Click=@OpenEditarServicioAsync class="rz-background-color-success-dark" Icon="Edit" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>
+                    <RadzenButton Click=@OpenAgregarServicioAsync class="rz-background-color-success-dark" Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Medium"></RadzenButton>
+                </RadzenStack>
+            </RadzenTabsItem>
+        </Tabs>
+    </RadzenTabs>
+</div>
+<RadzenCard>
+    <RadzenDataGrid
+    TItem="vUnionProductoServicio"
+    Data="@listavUnionProductoServicios"
+    Count="@totalProductosServicios"
+    LoadData="@LoadData"
+    AllowPaging=true
+    PageSize="8"
+    AllowSorting=true
+    AllowFiltering=true
+    AllowAlternatingRows=false
+    FilterMode="FilterMode.Advanced"
+    PagerHorizontalAlign="HorizontalAlign.Left"
+    ShowPagingSummary=true
+    ColumnWidth="120px"
+    LogicalFilterOperator="LogicalFilterOperator.Or"
+    SelectionMode="DataGridSelectionMode.Single"
+    AllowVirtualization="false"
+    @bind-Value=@ItemSelected>
+
+        <Columns>
+            <RadzenDataGridColumn Property="@nameof(vUnionProductoServicio.codigo)" Title="Codigo Unico" Frozen="true" TextAlign="TextAlign.Center"/>
+            <RadzenDataGridColumn Property="@nameof(vUnionProductoServicio.Nombre)" Title="Nombre Prod/Serv" Frozen="true" TextAlign="TextAlign.Left" Width="200px"/>
+            <RadzenDataGridColumn Property="@nameof(vUnionProductoServicio.Tipo)" Title="Clasificación" TextAlign="TextAlign.Center"/>
+            <RadzenDataGridColumn Property="@nameof(vUnionProductoServicio.Precio)" Title="Precio C$" TextAlign="TextAlign.Center"/>
+            <RadzenDataGridColumn Property="@nameof(vUnionProductoServicio.duracion)" Title="Duración en Horas" TextAlign="TextAlign.Center">
+                <Template Context="data">
+                    @((data.duracion == null) ? "--" : data.duracion)
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+
+    </RadzenDataGrid>
+</RadzenCard>
+
+@code {
+    //RadzenTabs
+    int selectedIndex = 0;
+    int usuarioId = 1;//Prueba de Dialog (Como si tuviesemos el Id de un usuario)
+    //DataGrid
+    vUnionProductoServicio vUnionProductoServicio = new vUnionProductoServicio();
+    List<vUnionProductoServicio> listavUnionProductoServicios = new();
+    int totalProductosServicios = 0;
+    public bool ModoBusqueda = false;
+    IList<vUnionProductoServicio> ItemSelected;
+    List<vUnionProductoServicio> listaBuscada = new();
+    //Productos
+    bool modoEdicionProducto;
+    //Servicios
+    bool modoEdicionServicio;
+
+    #region Productos
+    public async Task OpenAgregarProductoAsync()
+    {
+        modoEdicionProducto = false;
+        await DialogService.OpenAsync<FormAgregarProducto>("Agregar producto",
+        new Dictionary<string, object>()
+                {
+            {"usuarioId", usuarioId},//Prueba para pasar el Id de un usuario para registrar a un cliente
+            {"modoEdicion", modoEdicionProducto}
+                },
+        new DialogOptions()
+            {
+                Width = "700px",
+                Height = "320px",
+                Resizable = true,
+                Draggable = true
+            }
+        );
+    }
+    public async Task OpenEditarProductoAsync()
+    {
+        if(ItemSelected[0].Tipo == "Servicio" || ItemSelected[0].Tipo == null)
+            return;
+
+        modoEdicionProducto = true;
+        int productoId = ItemSelected[0].IdProducto;
+        await DialogService.OpenAsync<FormAgregarProducto>("Editar Producto",
+        new Dictionary<string, object>()
+                {
+            {"usuarioId", usuarioId},//Prueba para pasar el Id de un usuario para registrar a un cliente
+            {"modoEdicion", modoEdicionProducto},
+            {"productoId", productoId}
+                },
+        new DialogOptions()
+            {
+                Width = "700px",
+                Height = "320px",
+                Resizable = true,
+                Draggable = true
+            }
+        );
+    }
+    public async Task EliminarProductoAsync()
+    {
+        if (ItemSelected[0].Tipo == "Servicio" || ItemSelected[0].Tipo == null)
+            return;
+
+        Producto producto = new Producto();
+        producto.IdProducto = ItemSelected[0].IdProducto;
+        int idGenerado = await productoController.EliminarProducto(producto);
+        if (idGenerado > 0)
+        {
+            await DialogService.Alert("Producto Eliminado exitosamente", "Éxito");
+            DialogService.Close(true);
+        }
+        else
+        {
+            await DialogService.Alert("Error al guardar los datos", "Error");
+        }
+    }
+    #endregion
+
+    #region Servicios
+    public async Task OpenAgregarServicioAsync()
+    {
+        modoEdicionServicio = false;
+        await DialogService.OpenAsync<FormAgregarServicio>("Agregar servicio",
+        new Dictionary<string, object>()
+                    {
+            {"usuarioId", usuarioId},//Prueba para pasar el Id de un usuario para registrar a un cliente
+            {"modoEdicion", modoEdicionServicio}
+                    },
+        new DialogOptions()
+            {
+                Width = "700px",
+                Height = "320px",
+                Resizable = true,
+                Draggable = true
+            }
+        );
+    }
+    public async Task OpenEditarServicioAsync()
+    {
+        if (ItemSelected[0].Tipo == "Producto" || ItemSelected[0].Tipo == null)
+            return;
+
+        modoEdicionServicio = true;
+        int servicioId = ItemSelected[0].IdProducto;
+        await DialogService.OpenAsync<FormAgregarServicio>("Editar un Servicio",
+        new Dictionary<string, object>()
+                    {
+            {"usuarioId", usuarioId},//Prueba para pasar el Id de un usuario para registrar a un cliente
+            {"modoEdicion", modoEdicionServicio},
+            {"servicioId", servicioId}
+                    },
+        new DialogOptions()
+            {
+                Width = "700px",
+                Height = "320px",
+                Resizable = true,
+                Draggable = true
+            }
+        );
+    }
+    public async Task EliminarServicioAsync()
+    {
+        if (ItemSelected[0].Tipo == "Producto" || ItemSelected[0].Tipo == null)
+            return;
+
+        Servicio servicio = new Servicio();
+        servicio.IdServicio = ItemSelected[0].IdProducto;
+        int idGenerado = await servicioController.EliminarServicio(servicio);
+        if (idGenerado > 0)
+        {
+            await DialogService.Alert("Producto Eliminado exitosamente", "Éxito");
+            DialogService.Close(true);
+        }
+        else
+        {
+            await DialogService.Alert("Error al guardar los datos", "Error");
+        }
+    }
+    #endregion
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        await LoadData(new LoadDataArgs());
+    }
+    protected override void OnParametersSet()
+    {
+        if (ModoBusqueda && listavUnionProductoServicios != null)
+        {
+            listaBuscada = listavUnionProductoServicios;
+            totalProductosServicios = listavUnionProductoServicios.Count;
+        }
+    }
+
+    public async Task BuscarNombreProductoOrServicio()
+    {
+        listavUnionProductoServicios = await vUnionProductoServicioController.BuscarPorNombreAsync(vUnionProductoServicio);
+        OnParametersSet();
+    }
+    private async Task LoadData(LoadDataArgs args)
+    {
+        if (ModoBusqueda == true)
+            return;
+
+        string? sortProperty = null;
+        string? sortOrder = null;
+
+        //Procesa el OrderBy para dar instrucciones a EF
+        if (!string.IsNullOrEmpty(args.OrderBy))
+        {
+            sortProperty = args.OrderBy.Replace(" desc", "").Replace(" asc", "").Trim();
+            sortOrder = args.OrderBy.EndsWith("desc") ? "desc" : "asc";
+        }
+
+        var resultado = await vUnionProductoServicioController.ListarPaginadoAsync(
+            skip: args.Skip.GetValueOrDefault(0),
+            take: args.Top.GetValueOrDefault(8),
+            sortProperty,
+            sortOrder,
+            args.Filter
+        );
+
+        listavUnionProductoServicios = resultado.items ?? new List<vUnionProductoServicio>();
+        totalProductosServicios = resultado.totalCount;
+    }
+}

@@ -14,6 +14,7 @@ builder.Services.AddRazorComponents()
 //Conexión con SQL Server
 builder.Services.AddDbContextFactory<ModuloERPContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+#region Interfaces Entidad
 //INTERFACES DE CONTROLADORES DEL PROYECTO
 builder.Services.AddScoped<IClienteController, ClienteController>();//Interfaz de ClienteController
 builder.Services.AddScoped<IDetallePresupuestoController, DetallePresupustoController>();//Interfaz DetallePresupuestoController
@@ -29,7 +30,12 @@ builder.Services.AddScoped<IRolesController, RolesController>();//Interfaz Roles
 builder.Services.AddScoped<IServicioController, ServicioController>();//Interfaz ServicioController
 builder.Services.AddScoped<ISolucionController, SolucionController>();//Interfaz SolucionController
 builder.Services.AddScoped<IUsuarioController, UsuarioController>();//Interfaz UsuarioController
+#endregion
+
+#region Interfaces Vistas
 builder.Services.AddScoped<IVistaGeneralController, VistaGeneralController>();//Vista General para Grids
+builder.Services.AddScoped<IvUnionProductoServicioController, vUnionProductoServicioController>();//Vista Productos y servicios para Grid
+#endregion
 
 //SERVICIOS PARA USO DEL SISTEMA E INTERFACES GRAFICAS
 builder.Services.AddScoped<DialogService>();

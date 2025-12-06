@@ -27,6 +27,7 @@ public partial class ModuloERPContext : DbContext
 
     #region Vista
         public virtual DbSet<VistaGeneral> VistaGeneral { get; set; }
+        public virtual DbSet<vUnionProductoServicio> VUnionProductoServicios { get; set; }
     #endregion
 
     #region StoreProcedure
@@ -34,6 +35,7 @@ public partial class ModuloERPContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        
         base.OnModelCreating(modelBuilder);
     }
 

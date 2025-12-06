@@ -29,7 +29,7 @@
                             <RadzenButton Click=@BuscarNombreDispositivo class="rz-background-color-info-dark" Icon="Frame_Inspect" Text="Buscar" ButtonStyle="ButtonStyle.Info" ButtonType="ButtonType.Submit" Size="ButtonSize.Medium"></RadzenButton>
                         </RadzenStack>
                     </RadzenTemplateForm>
-                    <RadzenButton Click="@EliminarCliente" class="rz-background-color-info-dark" Icon="Delete" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
+                    <RadzenButton Click="@EliminarDispositivo" class="rz-background-color-info-dark" Icon="Delete" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
                     <RadzenButton Click=@OpenEditarDispositivo class="rz-background-color-info-dark" Icon="Edit" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
                     <RadzenButton Click=@OpenAgregarDispositivo class="rz-background-color-info-dark" Icon="add_circle" Text="Agregar" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Medium"></RadzenButton>
                 </RadzenStack>
@@ -172,7 +172,7 @@
         );
     }
 
-    public async Task EliminarCliente()
+    public async Task EliminarDispositivo()
     {
         Dispositivo datos = new Dispositivo();
         datos.IdDispositivo = ItemSelected[0].IdDispositivo.GetValueOrDefault();

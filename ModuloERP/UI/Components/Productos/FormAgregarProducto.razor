@@ -1,0 +1,105 @@
+﻿@page "/AgregarProducto"
+@using EL.Entidades
+@using DAL.Controllers
+@inject IProductoController productoController
+@inject NavigationManager Nav
+@inject DialogService DialogService
+@using Radzen
+@using Radzen.Blazor
+
+<RadzenTemplateForm TItem="Producto" Data="producto" Submit="@Guardar">
+
+    <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="1rem" Wrap="FlexWrap.Wrap" Style="padding: 0.5rem">
+        <RadzenFormField class="rz-w-50" Text="Precio de Compra" Style="max-width: 300px">
+            <ChildContent>
+                <RadzenNumeric @bind-Value=@producto.PrecioCompra Min="0" Step="0.01" Format="N2" Name="PrecioCompra" Placeholder="Costo base del producto"></RadzenNumeric>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="PrecioCompra" Text="* Se requiere una cantidad *"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+        <RadzenFormField class="rz-w-50" Text="Valor a ganar en %" Style="max-width: 300px">
+            <ChildContent>
+                <RadzenNumeric @bind-Value=@precioVenta Min="0" Max="10000" Step="0.01" Format="N2" Name="PrecioVenta" Placeholder="Monto deseado de ganancia en %"></RadzenNumeric>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="PrecioVenta" Text="* Se requiere una cantidad: Ejemplo 60%*"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+    </RadzenStack>
+
+    <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="1rem" Wrap="FlexWrap.Wrap" Style="padding: 0.5rem">
+        <RadzenFormField class="rz-w-100" Text="Nombre del Producto" Style="max-width: 600px">
+            <ChildContent>
+                <RadzenTextBox Name="NombreProducto" @bind-Value=producto.Nombre></RadzenTextBox>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="NombreProducto" Text="* Se requiere un Nombre *"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+    </RadzenStack>
+
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="5rem" Wrap="FlexWrap.Wrap" Style="padding: 0.4rem 0">
+        <RadzenButton Icon="Close" Text="Cancelar" Click="() => DialogService.Close(true)" ButtonStyle="ButtonStyle.Primary"></RadzenButton>
+        <RadzenButton Icon="save" Text="Guardar" ButtonType="ButtonType.Submit" ButtonStyle="ButtonStyle.Primary"></RadzenButton>
+    </RadzenStack>
+
+</RadzenTemplateForm>
+
+@code {
+    [Parameter] public int usuarioId { get; set; }
+    [Parameter] public bool modoEdicion { get; set; }
+    [Parameter] public int productoId { get; set; }
+    int precioVenta;
+    Producto producto = new Producto();
+
+    private async Task Guardar(Producto producto)
+    {
+        if(modoEdicion == false)
+        {
+            producto.IdUsuarioRegistro = usuarioId;
+
+            int idGenerado = await productoController.InsertarAsync(producto, precioVenta);
+            if (idGenerado > 0)
+            {
+                await DialogService.Alert("Producto guardado exitosamente", "Éxito");
+                DialogService.Close(true);
+            }
+            else
+            {
+                await DialogService.Alert("Error al guardar los datos", "Error");
+            }
+        }
+        else
+        {
+            producto.IdUsuarioActualiza = usuarioId;
+
+            int idGenerado = await productoController.EditarProducto(producto, precioVenta);
+            if (idGenerado > 0)
+            {
+                await DialogService.Alert("Producto guardado con exitosamente", "Éxito");
+                DialogService.Close(true);
+            }
+            else
+            {
+                await DialogService.Alert("Error al guardar los datos", "Error");
+            }
+        }
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        if(modoEdicion == true)
+        {
+            producto = await productoController.ObtenerPorIdAsync(productoId);
+            precioVenta = await CalcularPlusvalia(producto);
+        }    
+    }
+    public async Task<int> CalcularPlusvalia(Producto producto)
+    {
+        decimal? aux = (((producto.PrecioVenta - producto.PrecioCompra) / producto.PrecioCompra) * 100);
+        int resultado = Convert.ToInt32(aux);
+        return resultado;
+    }
+}

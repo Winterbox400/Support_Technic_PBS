@@ -85,7 +85,7 @@ namespace DAL.Controllers
             using var context = await _contextFactory.CreateDbContextAsync();
             return await context.Dispositivos.FirstOrDefaultAsync(d => d.IdDispositivo == id);
         }
-        public async Task<List<VistaGeneral>> BuscarPorNombreAsync(VistaGeneral vistaGeneral)
+        public async Task<List<VistaGeneral>> BuscarPorNombreAsync(VistaGeneral vistaGeneral)//Soy caballo, este metodo debería estar en VistaGeneralController
         {
             using var context = await _contextFactory.CreateDbContextAsync();
 

@@ -35,7 +35,7 @@
 
         <RadzenFormField Text="Telefono" Style="padding: 0.4rem 0; width: 30%">
             <ChildContent>
-                <RadzenMask Name="Telefono" Mask="(***) ****-****" CharacterPattern="[0-9]" Placeholder="(000) 000-0000" @bind-Value=@cliente.Telefono arial-label="Phone"></RadzenMask>
+                <RadzenMask Name="Telefono" Mask="(***) ****-****" CharacterPattern="[0-9]" Placeholder="(000) 0000-0000" @bind-Value=@cliente.Telefono arial-label="Phone"></RadzenMask>
             </ChildContent>
             <Helper>
                 <RadzenRequiredValidator Component="Telefono" Text="* Es requerido un numero de teléfono *"></RadzenRequiredValidator>

@@ -12,7 +12,6 @@ public partial class Servicio
     [Column("IdServicio")]
     public int IdServicio { get; set; }
     [Column("CodigoServicio")]
-    [Required]
     [MaxLength(50)]
     public string CodigoServicio { get; set; } = null!;
     [Column("Nombre")]
@@ -36,7 +35,7 @@ public partial class Servicio
     public DateTime FechaRegistro { get; set; }
     [Column("IdUsuarioActualiza")]
     public int? IdUsuarioActualiza { get; set; }
-    [Column("FechaActualizacion")]
-    public DateTime? FechaActualización { get; set; }
+    [Column("FechaActualización")]
+    public DateTime? FechaActualizacion { get; set; }
 
 }

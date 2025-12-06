@@ -1,0 +1,94 @@
+﻿@page "/AgregarServicio"
+@using EL.Entidades
+@using DAL.Controllers
+@inject IServicioController servicioController
+@inject NavigationManager Nav
+@inject DialogService DialogService
+@using Radzen
+@using Radzen.Blazor
+
+<RadzenTemplateForm TItem="Servicio" Data="servicio" Submit="@Guardar">
+
+    <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="1rem" Wrap="FlexWrap.Wrap" Style="padding: 0.5rem">
+        <RadzenFormField class="rz-w-50" Text="Costo del Servicio" Style="max-width: 300px">
+            <ChildContent>
+                <RadzenNumeric @bind-Value=@servicio.Precio Min="0" Step="0.01" Format="N2" Name="PrecioServicio" Placeholder="Costo por servicio"></RadzenNumeric>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="PrecioServicio" Text="* Se requiere una cantidad *"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+        <RadzenFormField class="rz-w-50" Text="Duración del servicio en Horas" Style="max-width: 300px">
+            <ChildContent>
+                <RadzenNumeric @bind-Value=@servicio.Duracion Min="0" Max="10000" Step="0.01" Format="N2" Name="Duracion" Placeholder="Tiempo de duración"></RadzenNumeric>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="Duracion" Text="* Se requiere una cantidad: Ejemplo 12*"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+    </RadzenStack>
+
+    <RadzenStack class="rz-w-100" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="1rem" Wrap="FlexWrap.Wrap" Style="padding: 0.5rem">
+        <RadzenFormField class="rz-w-100" Text="Nombre del Servicio" Style="max-width: 600px">
+            <ChildContent>
+                <RadzenTextBox Name="NombreServicio" @bind-Value=servicio.Nombre></RadzenTextBox>
+            </ChildContent>
+            <Helper>
+                <RadzenRequiredValidator Component="NombreServicio" Text="* Se requiere un Nombre *"></RadzenRequiredValidator>
+            </Helper>
+        </RadzenFormField>
+    </RadzenStack>
+
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="5rem" Wrap="FlexWrap.Wrap" Style="padding: 0.4rem 0">
+        <RadzenButton Icon="Close" Text="Cancelar" Click="() => DialogService.Close(true)" ButtonStyle="ButtonStyle.Primary"></RadzenButton>
+        <RadzenButton Icon="save" Text="Guardar" ButtonType="ButtonType.Submit" ButtonStyle="ButtonStyle.Primary"></RadzenButton>
+    </RadzenStack>
+
+</RadzenTemplateForm>
+
+@code {
+    [Parameter] public int usuarioId { get; set; }
+    [Parameter] public bool modoEdicion { get; set; }
+    [Parameter] public int servicioId { get; set; }
+    Servicio servicio = new Servicio();
+
+    private async Task Guardar(Servicio servicio)
+    {
+        if (modoEdicion == false)
+        {
+            servicio.IdUsuarioRegistro = usuarioId;
+
+            int idGenerado = await servicioController.InsertarAsync(servicio);
+            await MessageGuardar(idGenerado);
+        }
+        else
+        {
+            servicio.IdUsuarioActualiza = usuarioId;
+
+            int idGenerado = await servicioController.EditarServicio(servicio);
+            await MessageGuardar(idGenerado);
+        }
+    }
+
+    private async Task MessageGuardar(int id)
+    {
+        if (id > 0)
+        {
+            await DialogService.Alert("Producto guardado exitosamente", "Éxito");
+            DialogService.Close(true);
+        }
+        else
+        {
+            await DialogService.Alert("Error al guardar los datos", "Error");
+        }
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        if (modoEdicion == true)
+        {
+            servicio = await servicioController.ObtenerPorIdAsync(servicioId);
+        }
+    }
+}

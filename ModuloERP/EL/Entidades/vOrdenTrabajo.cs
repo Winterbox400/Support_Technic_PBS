@@ -34,7 +34,7 @@ namespace EL.Entidades
         public string? NombreCorriente { get; set; }
         [MaxLength(20)]
         public string? Telefono { get; set; }
-        public DateTime? FechaRecibido { get; set; }
+        public DateTime FechaRecibido { get; set; }
         public DateTime? FechaOrdenTrabajo { get; set; }
         public bool RestaurarDispositivo { get; set; }
         [MaxLength(5000)]
@@ -46,5 +46,9 @@ namespace EL.Entidades
         [MaxLength(250)]
         public string? NombreSolucion { get; set; }
         public bool Activo { get; set; }
+        public int? IdUsuarioRegistra { get; set; }
+        public DateTime? FechaRegistro { get; set; }
+        public int? IdUsuarioActualiza { get; set; }
+        public DateTime? FechaActualizacion { get; set; }
     }
 }

@@ -30,6 +30,7 @@ public partial class ModuloERPContext : DbContext
     #endregion
 
     #region StoreProcedure
+        public virtual DbSet<DispositivoSP> DispositivoSP { get; set; }
     #endregion
 
     //protected override void OnModelCreating(ModelBuilder modelBuilder)

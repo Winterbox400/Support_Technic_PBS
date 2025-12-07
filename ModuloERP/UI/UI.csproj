@@ -17,10 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\DAL\DAL.csproj" />
     <ProjectReference Include="..\EL\EL.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Components\OrdenTrabajo\" />
+    <ProjectReference Include="..\Utility\Utility.csproj" />
   </ItemGroup>
 
 </Project>

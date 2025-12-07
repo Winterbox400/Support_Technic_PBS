@@ -13,6 +13,7 @@ namespace DAL.Controllers
         Task<List<MarcaDispositivo>> ListaAsync();
         Task<int> InsertarAsync(MarcaDispositivo marcaDispositivo);
         Task<int> EliminarMarcaAsync(MarcaDispositivo marcaDispositivo);
+        Task<List<MarcaDispositivo>> Lista();
     }
     public class MarcaDispositivoController : IMarcaDispositivoController
     {
@@ -57,6 +58,10 @@ namespace DAL.Controllers
 
             return await context.SaveChangesAsync();
         }
-
+        public async Task<List<MarcaDispositivo>> Lista()
+        {
+            using var dbContext = _contextFactory.CreateDbContext();
+            return await dbContext.MarcaDispositivos.ToListAsync();
+        }
     }
 }

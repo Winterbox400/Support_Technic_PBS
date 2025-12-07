@@ -11,7 +11,7 @@ public partial class Solucione
     [Key]
     [Column("IdSolucion")]
     public int IdSolucion { get; set; }
-    [Column("NombreSoluciones")]
+    [Column("NombreSolucion")]
     [MaxLength(250)]
     [Required]
     public string NombreSolucion { get; set; } = null!;

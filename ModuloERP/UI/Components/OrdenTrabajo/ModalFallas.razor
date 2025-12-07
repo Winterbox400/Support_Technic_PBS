@@ -1,0 +1,81 @@
+﻿@using Radzen.Blazor
+@using EL.Entidades
+@using DAL.Controllers
+
+@inject IFallaController FallaController
+@inject DialogService DialogService
+
+<RadzenStack Orientation="Orientation.Vertical" Gap="1rem" Style="padding: 1rem;">
+
+    <div style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
+        @if (fallasSeleccionables == null)
+        {
+            <RadzenText TextStyle="TextStyle.Body1">Cargando fallas...</RadzenText>
+        }
+        else if (!fallasSeleccionables.Any())
+        {
+            <RadzenText TextStyle="TextStyle.Body1">No se encontraron fallas activas.</RadzenText>
+        }
+        else
+        {
+            <RadzenStack Orientation="Orientation.Vertical" Gap="0.5rem">
+                @foreach (var falla in fallasSeleccionables)
+                {
+                    <RadzenCheckBox @bind-Value="@falla.EstaSeleccionada" TriState="false" />
+                    <RadzenLabel Text="@falla.NombreProblema" Style="margin-left: 8px;" />
+                }
+            </RadzenStack>
+        }
+    </div>
+
+    <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="1rem">
+        <RadzenButton Text="Guardar" Click="@OnGuardarClick" Icon="save" ButtonStyle="ButtonStyle.Primary" Disabled="@(!fallasSeleccionables?.Any() ?? true)" />
+        <RadzenButton Text="Cancelar" Click="@OnCancelarClick" Icon="cancel" ButtonStyle="ButtonStyle.Light" />
+    </RadzenStack>
+</RadzenStack>
+
+
+@code {
+    private class FallaSeleccionable
+    {
+        public int IdFalla { get; set; }
+        public string NombreProblema { get; set; } = null!;
+        public bool EstaSeleccionada { get; set; }
+    }
+
+    private List<FallaSeleccionable>? fallasSeleccionables;
+
+    [Inject]
+    public IOrdenTrabajoFallaController OrdenTrabajoFallaController { get; set; } 
+
+    protected override async Task OnInitializedAsync()
+    {
+        var fallas = await FallaController.Lista();
+        fallasSeleccionables = fallas
+            .Where(f => f.Activo)
+            .Select(f => new FallaSeleccionable
+                {
+                    IdFalla = f.IdFalla,
+                    NombreProblema = f.NombreProblema,
+                    EstaSeleccionada = false
+                })
+            .ToList();
+    }
+
+    private void OnGuardarClick()
+    {
+        var ids = fallasSeleccionables
+            .Where(f => f.EstaSeleccionada)
+            .Select(f => f.IdFalla)
+            .ToList();
+
+        DialogService.Close(ids);  
+    }
+
+
+    private void OnCancelarClick()
+    {
+        DialogService.Close();   
+    }
+
+}

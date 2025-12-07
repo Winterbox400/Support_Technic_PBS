@@ -16,6 +16,8 @@ namespace DAL.Controllers
         Task<int> EliminarDispositivo(Dispositivo dispositivo);
         Task<Dispositivo?> ObtenerPorIdAsync(int? id);
         Task<List<VistaGeneral>> BuscarPorNombreAsync(VistaGeneral vistaGeneral);
+        Task<List<Dispositivo>> Lista();
+        Task<List<DispositivoSP>> ListaLinked(int? IdMarca);
     }
     public class DispositivoController : IDispositivoController
     {
@@ -96,6 +98,18 @@ namespace DAL.Controllers
             return await context.VistaGeneral
                 .Where(c => c.Cliente.Contains(vistaGeneral.Cliente))
                 .OrderBy(c => c.Cliente)
+                .ToListAsync();
+        }
+        public async Task<List<Dispositivo>> Lista()
+        {
+            using var dbContext = _contextFactory.CreateDbContext();
+            return await dbContext.Dispositivos.ToListAsync();
+        }
+        public async Task<List<DispositivoSP>> ListaLinked(int? IdMarca)
+        {
+            using var dbContext = _contextFactory.CreateDbContext();
+            return await dbContext.DispositivoSP
+                .FromSqlInterpolated($"EXEC sp_GetDispositivo @IdMarca= {IdMarca}")
                 .ToListAsync();
         }
     }

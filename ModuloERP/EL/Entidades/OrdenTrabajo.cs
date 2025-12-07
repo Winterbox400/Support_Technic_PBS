@@ -16,6 +16,9 @@ public partial class OrdenTrabajo
     public int NumeroConsecutivo { get; set; }
     [Column("IdDispositivo")]
     public int? IdDispositivo { get; set; }
+    [Column("IdUsuario")]
+
+    public int? IdUsuario { get; set; }
     [Column("FechaRecibido")]
     [Required]
     public DateTime FechaRecibido { get; set; }
@@ -26,7 +29,7 @@ public partial class OrdenTrabajo
     [Required]
     public bool RestaurarDispositivo { get; set; }
     [Column("Observaciones")]
-    [MaxLength(1000)]
+    [MaxLength(5000)]
     public string? Observaciones { get; set; }
     [Column("Actividad")]
     public bool? Actividad { get; set; }
